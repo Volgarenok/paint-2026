@@ -51,6 +51,8 @@ namespace kas {
     sz = sz_res;
     *pts = res;
   }
+  void points(const IDraw* const* shps, size_t sz_shps,
+   p_t** pts, size_t& sz);
   struct Pt: IDraw {
     explicit Pt(p_t t);
     p_t begin() const override;
@@ -58,12 +60,20 @@ namespace kas {
    private:
     p_t a;
   };
+  struct frame_t { p_t aa, bb; };
+  frame_t frame(const p_t* pts, size_t size);
+  size_t cols(frame_t);
+  size_t rows(frame_t);
+  char* canvas(frame_t);
+  void draw(frame_t, char*, const p_t* pts, size_t size);
+  void out(std::ostream&, frame_t, const char*);
 }
 
 int main() {
   using kas::IDraw;
   using kas::Pt;
   using kas::p_t;
+  using kas::frame_t;
   constexpr size_t SIZE = 3;
   IDraw* shps[SIZE] = {};
   try {
@@ -75,8 +85,7 @@ int main() {
   p_t* dots[1] = {};
   size_t sz = 0;
   try {
-    points(*shps[0], dots, sz);
-    // TODO: other shapes?..
+    points(shps, SIZE, dots, sz);
   } catch (...) {
     clear(shps, SIZE);
     return 1;
@@ -84,10 +93,10 @@ int main() {
   assert(sz == 1 && "bad points extraction");
   assert((dots[0][0] == p_t{1, 2}) && "bad point inside");
 
-  // TODO: calc frame of points
-  // TODO: create canvas based on frame
-  // TODO: fill canvas with points
-  // TODO: output canvas
+  frame_t fr = frame(dots[0], sz);
+  char* cnv = canvas(fr); // TODO: handle exception
+  draw(fr, cnv, dots[0], sz);
+  out(std::cout, fr, cnv);
 
   delete [] dots[0];
   clear(shps, SIZE);
