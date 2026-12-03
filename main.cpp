@@ -101,6 +101,43 @@ int main() {
   delete [] dots[0];
   clear(shps, SIZE);
 }
+kas::frame_t kas::frame(const p_t* pts, size_t sz)
+{
+  assert(sz > 0 && "sz should be atleast 1");
+  int minx = pts[0].x, maxx = minx;
+  int miny = pts[0].y, maxy = miny;
+  for (size_t i = 1; i < sz; ++i) {
+    const int x = pts[i].x;
+    const int y = pts[i].y;
+    minx = std::min(minx, x);
+    maxx = std::max(maxx, x);
+    miny = std::min(miny, y);
+    maxy = std::max(maxy, y);
+  }
+  const p_t aa{minx, miny};
+  const p_t bb{maxx, maxy};
+  return {aa, bb};
+}
+size_t kas::cols(frame_t fr)
+{
+  return fr.bb.x - fr.aa.x;
+}
+size_t kas::rows(frame_t fr)
+{
+  return fr.bb.y - fr.aa.y;
+}
+char* kas::canvas(frame_t fr)
+{
+  return new char[cols(fr) * rows(fr)];
+}
+void kas::out(std::ostream& os, frame_t fr, const char* chs)
+{
+  for (size_t i = 0; i < rows(fr); ++i) {
+    for (size_t j = 0; j < cols(fr); ++j) {
+      os << chs[i * cols(fr) + j];
+    }
+  }
+}
 
 kas::Pt::Pt(p_t t):
  a{t}
