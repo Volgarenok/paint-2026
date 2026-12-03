@@ -65,7 +65,10 @@ namespace kas {
   size_t cols(frame_t);
   size_t rows(frame_t);
   char* canvas(frame_t);
-  void draw(frame_t, char*, const p_t* pts, size_t size);
+  // Реализовать draw
+  //  проинициализировать вест canvas
+  void draw(frame_t fr, char* cnv,
+   const p_t* pts, size_t size);
   void out(std::ostream&, frame_t, const char*);
 }
 
