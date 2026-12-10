@@ -1,11 +1,7 @@
 #include <iostream>
 #include <cstddef>
 #include <cassert>
-#include "pod_point.hpp"
-#include "pod_frame.hpp"
-#include "idraw.hpp"
-#include "idraw_pt.hpp"
-
+#include "paint.hpp"
 int main() {
   using kas::IDraw;
   using kas::Pt;
