@@ -28,12 +28,13 @@ namespace kas {
       delete shps[i];
     }
   }
-  void points(const IDraw& shp, p_t** pts, size_t& sz) {
-    p_t first = shp.begin();
-    size_t cap_res = 1, sz_res = 0;
-    p_t* res = new p_t[cap_res];
-    res[sz_res++] = first;
-    while (shp.begin() != shp.next(first)) {
+  void points(const IDraw& shp, p_t** pts, size_t& sz, size_t& cap) {
+    size_t cap_res = !(*pts) ? 1 : cap;
+    size_t sz_res = !(*pts) ? 0 : sz;
+    p_t* res = !(*pts) ? new p_t[cap_res] : *pts;
+
+    p_t first = shp.begin(), start = first;
+    do {
       if (sz_res == cap_res) {
         try {
           p_t* tmp = extend(res, sz_res, sz_res);
@@ -41,18 +42,27 @@ namespace kas {
           res = tmp;
           cap_res *= 2;
         } catch (...) {
-          delete [] res;
+          *pts = res;
+          sz = sz_res;
+          cap = cap_res;
           throw;
         }
       }
       res[sz_res++] = first;
       first = shp.next(first);
-    }
+    } while (first != start);
     sz = sz_res;
+    cap = cap_res;
     *pts = res;
   }
   void points(const IDraw* const* shps, size_t sz_shps,
-   p_t** pts, size_t& sz);
+   p_t** pts, size_t& sz)
+  {
+    size_t cap = 0;
+    for (size_t i = 0; i < sz_shps; ++i) {
+      points(*(shps[i]), pts, sz, cap);
+    }
+  }
   struct Pt: IDraw {
     explicit Pt(p_t t);
     p_t begin() const override;
@@ -65,10 +75,24 @@ namespace kas {
   size_t cols(frame_t);
   size_t rows(frame_t);
   char* canvas(frame_t);
-  // Реализовать draw
-  //  проинициализировать вест canvas
   void draw(frame_t fr, char* cnv,
-   const p_t* pts, size_t size);
+   const p_t* pts, size_t size)
+  {
+    size_t r = rows(fr);
+    size_t c = cols(fr);
+    for (size_t i = 0; i < r * c; ++i) {
+      cnv[i] = '.';
+    }
+    for (size_t i = 0; i < size; ++i) {
+      int x = pts[i].x;
+      int y = pts[i].y;
+      assert(fr.aa.x <= x && "fr.aa.x is minx");
+      size_t dx = x - fr.aa.x;
+      assert(y <= fr.bb.y && "fr.bb.y is maxy");
+      size_t dy = fr.bb.y - y;
+      cnv[dy * c + dx] = '*';
+    }
+  }
   void out(std::ostream&, frame_t, const char*);
 }
 
@@ -84,6 +108,8 @@ int main() {
     shps[1] = new Pt(p_t{6, 7});
     shps[2] = new Pt(p_t{-2, -4});
   } catch (...) {
+    clear(shps, SIZE);
+    return 1;
   }
   p_t* dots[1] = {};
   size_t sz = 0;
@@ -93,7 +119,7 @@ int main() {
     clear(shps, SIZE);
     return 1;
   }
-  assert(sz == 1 && "bad points extraction");
+  assert(sz == 3 && "bad points extraction");
   assert((dots[0][0] == p_t{1, 2}) && "bad point inside");
 
   frame_t fr = frame(dots[0], sz);
@@ -123,11 +149,11 @@ kas::frame_t kas::frame(const p_t* pts, size_t sz)
 }
 size_t kas::cols(frame_t fr)
 {
-  return fr.bb.x - fr.aa.x;
+  return fr.bb.x - fr.aa.x + 1;
 }
 size_t kas::rows(frame_t fr)
 {
-  return fr.bb.y - fr.aa.y;
+  return fr.bb.y - fr.aa.y + 1;
 }
 char* kas::canvas(frame_t fr)
 {
@@ -139,6 +165,7 @@ void kas::out(std::ostream& os, frame_t fr, const char* chs)
     for (size_t j = 0; j < cols(fr); ++j) {
       os << chs[i * cols(fr) + j];
     }
+    os << "\n";
   }
 }
 
