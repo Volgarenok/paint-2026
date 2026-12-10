@@ -1,15 +1,13 @@
 #include <iostream>
 #include <cstddef>
 #include <cassert>
+#include "pod_point.hpp"
 namespace kas {
-  struct p_t { int x, y; };
   struct IDraw {
     virtual p_t begin() const = 0;
     virtual p_t next(p_t curr) const = 0;
     virtual ~IDraw() = default;
   };
-  bool operator!=(p_t a, p_t b);
-  bool operator==(p_t a, p_t b);
   template< class T >
   T* extend(const T* a, size_t sz, size_t d) {
     T* r = new T[sz + d];
