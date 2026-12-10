@@ -178,12 +178,3 @@ kas::p_t kas::Pt::next(p_t) const
 {
   return a;
 }
-
-bool kas::operator==(p_t a, p_t b)
-{
-  return a.x == b.x && a.y == b.y;
-}
-bool kas::operator!=(p_t a, p_t b)
-{
-  return !(a == b);
-}
