@@ -4,7 +4,7 @@ run: paint
 	@./paint
 SRCS := $(wildcard *.cpp)
 # TODO: sub str
-OBJS := main.o pod_point.o
+OBJS := main.o pod_point.o idraw.o
 
 example:
 	@echo $(SRCS)
