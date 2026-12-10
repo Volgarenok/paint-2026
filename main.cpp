@@ -3,14 +3,8 @@
 #include <cassert>
 #include "pod_point.hpp"
 #include "idraw.hpp"
+#include "idraw_pt.hpp"
 namespace kas {
-  struct Pt: IDraw {
-    explicit Pt(p_t t);
-    p_t begin() const override;
-    p_t next(p_t) const override;
-   private:
-    p_t a;
-  };
   struct frame_t { p_t aa, bb; };
   frame_t frame(const p_t* pts, size_t size);
   size_t cols(frame_t);
@@ -108,16 +102,4 @@ void kas::out(std::ostream& os, frame_t fr, const char* chs)
     }
     os << "\n";
   }
-}
-
-kas::Pt::Pt(p_t t):
- a{t}
-{}
-kas::p_t kas::Pt::begin() const
-{
-  return a;
-}
-kas::p_t kas::Pt::next(p_t) const
-{
-  return a;
 }
