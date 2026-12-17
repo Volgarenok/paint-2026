@@ -1,34 +1,49 @@
+#include <algorithm>
 #include <iostream>
-#include <cstddef>
-#include <cassert>
-#include "paint.hpp"
-int main() {
-  int ret = 0;
-  using kas::IDraw;
-  using kas::Pt;
-  using kas::p_t;
-  using kas::frame_t;
-  constexpr size_t SIZE = 3;
-  IDraw* shps[SIZE] = {};
-  p_t* dots[1] = {};
-  char* cnv = nullptr;
+#include <string>
+#include <vector>
+#include "idraw_pt.hpp"
+#include "idraw_rect.hpp"
+
+int main()
+{
+  using namespace kas;
+  constexpr size_t count = 3;
+  IDraw * shps[count] = {};
+  p_t * pts = nullptr;
+  size_t sz = 0;
+  int code = 0;
   try {
-    shps[0] = new Pt(p_t{1, 2});
-    shps[1] = new Pt(p_t{6, 7});
-    shps[2] = new Pt(p_t{-2, -4});
-    size_t sz = 0;
-    points(shps, SIZE, dots, sz);
-    assert(sz == 3 && "bad points extraction");
-    assert((dots[0][0] == p_t{1, 2}) && "bad point inside");
-    frame_t fr = frame(dots[0], sz);
-    cnv = canvas(fr);
-    draw(fr, cnv, dots[0], sz);
-    out(std::cout, fr, cnv);
-  } catch (...) {
-    ret = 1;
+    shps[0] = new Rect({0, 0}, 10, 5);
+    shps[1] = new Point(3, 2);
+    shps[2] = new Point(12, 6);
+
+    points(shps, count, &pts, sz);
+    p_t low = pts[0], high = pts[0];
+    for (size_t i = 1; i < sz; ++i) {
+      low = {std::min(low.x, pts[i].x), std::min(low.y, pts[i].y)};
+      high = {std::max(high.x, pts[i].x), std::max(high.y, pts[i].y)};
+    }
+    std::vector< std::string > canvas(high.y - low.y + 1, std::string(high.x - low.x + 1, '.'));
+
+    // По одной фигуре, чтобы знать, чей глиф ставить
+    for (size_t i = 0; i < count; ++i) {
+      delete [] pts;
+      pts = nullptr;
+      sz = 0;
+      points(shps + i, 1, &pts, sz);
+      for (size_t j = 0; j < sz; ++j) {
+        canvas[high.y - pts[j].y][pts[j].x - low.x] = shps[i]->glyph();
+      }
+    }
+    for (const std::string & row: canvas) {
+      std::cout << row << '\n';
+    }
+  } catch (const std::exception & e) {
+    std::cerr << e.what() << '\n';
+    code = 1;
   }
-  delete [] dots[0];
-  clear(shps, SIZE);
-  delete [] cnv;
-  return ret;
+  delete [] pts;
+  clear(shps, count);
+  return code;
 }

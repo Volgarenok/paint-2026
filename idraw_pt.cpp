@@ -1,14 +1,20 @@
 #include "idraw_pt.hpp"
 
-kas::Pt::Pt(p_t t):
- a{t}
+kas::Point::Point(int x, int y):
+  p_{x, y}
 {}
-kas::p_t kas::Pt::begin() const
+
+kas::p_t kas::Point::begin() const
 {
-  return a;
-}
-kas::p_t kas::Pt::next(p_t) const
-{
-  return a;
+  return p_;
 }
 
+kas::p_t kas::Point::next(p_t) const
+{
+  return p_;
+}
+
+char kas::Point::glyph() const
+{
+  return '*';
+}
