@@ -1,8 +1,10 @@
 #ifndef PAINT_HPP
 #define PAINT_HPP
+
 #include "pod_point.hpp"
 #include "pod_frame.hpp"
 #include "idraw.hpp"
 #include "idraw_pt.hpp"
-// TODO: another idraw impls
+#include "idraw_rectangle.hpp"
+
 #endif
